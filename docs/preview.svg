@@ -6,40 +6,78 @@
       <stop offset="1" stop-color="#0d1b2a"/>
     </linearGradient>
     <radialGradient id="p-a" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#56ccf2" stop-opacity="0.75"/>
-      <stop offset="1" stop-color="#56ccf2" stop-opacity="0"/>
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="p-b" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#8b5cf6" stop-opacity="0.7"/>
-      <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
+      <stop offset="0" stop-color="#818cf8" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#818cf8" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="p-c" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#34d399" stop-opacity="0.65"/>
-      <stop offset="1" stop-color="#34d399" stop-opacity="0"/>
+      <stop offset="0" stop-color="#e879f9" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#e879f9" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="p-glass" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0.08"/>
+    <linearGradient id="p-glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.34"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.22"/>
     </linearGradient>
-    <clipPath id="p-clip"><rect x="40" y="32" width="560" height="236" rx="18"/></clipPath>
-    <filter id="p-blur" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="12"/>
+    <linearGradient id="p-accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="0.5" stop-color="#818cf8"/>
+      <stop offset="1" stop-color="#e879f9"/>
+    </linearGradient>
+    <clipPath id="p-window"><rect x="40" y="30" width="560" height="240" rx="16"/></clipPath>
+    <filter id="p-blur" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <filter id="p-shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.35"/>
     </filter>
   </defs>
-  <rect x="0" y="0" width="640" height="300" fill="url(#p-bg)"/>
-  <g clip-path="url(#p-clip)">
-    <ellipse cx="150" cy="70" rx="230" ry="170" fill="url(#p-a)" filter="url(#p-blur)"/>
-    <ellipse cx="500" cy="90" rx="220" ry="160" fill="url(#p-b)" filter="url(#p-blur)"/>
-    <ellipse cx="340" cy="280" rx="240" ry="150" fill="url(#p-c)" filter="url(#p-blur)"/>
-    <rect x="40" y="32" width="150" height="236" fill="#ffffff" opacity="0.06"/>
-    <rect x="70" y="64" width="500" height="60" rx="14" fill="url(#p-glass)" stroke="#ffffff" stroke-opacity="0.28"/>
-    <rect x="70" y="140" width="500" height="110" rx="14" fill="url(#p-glass)" stroke="#ffffff" stroke-opacity="0.28"/>
-    <rect x="94" y="84" width="180" height="9" rx="4.5" fill="#ffffff" opacity="0.55"/>
-    <rect x="94" y="104" width="300" height="7" rx="3.5" fill="#ffffff" opacity="0.32"/>
-    <rect x="94" y="168" width="120" height="9" rx="4.5" fill="#a7f3d0" opacity="0.8"/>
-    <rect x="94" y="190" width="430" height="7" rx="3.5" fill="#ffffff" opacity="0.3"/>
-    <rect x="94" y="208" width="380" height="7" rx="3.5" fill="#ffffff" opacity="0.24"/>
-    <rect x="94" y="226" width="200" height="7" rx="3.5" fill="#ffffff" opacity="0.2"/>
+
+  <!-- Wallpaper -->
+  <rect width="640" height="300" fill="url(#p-bg)"/>
+  <g clip-path="url(#p-window)">
+    <ellipse cx="130" cy="60" rx="240" ry="180" fill="url(#p-a)" filter="url(#p-blur)"/>
+    <ellipse cx="520" cy="90" rx="230" ry="170" fill="url(#p-b)" filter="url(#p-blur)"/>
+    <ellipse cx="340" cy="290" rx="260" ry="160" fill="url(#p-c)" filter="url(#p-blur)"/>
+    <rect x="40" y="30" width="560" height="240" fill="#0b1020" opacity="0.18"/>
+
+    <!-- Title bar -->
+    <rect x="40" y="30" width="560" height="30" fill="url(#p-glass)"/>
+    <circle cx="58" cy="45" r="4" fill="#ff6b6b"/>
+    <circle cx="72" cy="45" r="4" fill="#ffd166"/>
+    <circle cx="86" cy="45" r="4" fill="#4ade80"/>
+    <rect x="270" y="41" width="100" height="8" rx="4" fill="#ffffff" opacity="0.22"/>
+
+    <!-- Sidebar -->
+    <rect x="40" y="60" width="130" height="210" fill="#ffffff" opacity="0.05"/>
+    <rect x="54" y="78" width="88" height="8" rx="4" fill="#ffffff" opacity="0.3"/>
+    <rect x="54" y="100" width="102" height="7" rx="3.5" fill="#ffffff" opacity="0.16"/>
+    <rect x="54" y="120" width="92" height="7" rx="3.5" fill="#ffffff" opacity="0.16"/>
+    <rect x="54" y="140" width="104" height="7" rx="3.5" fill="#ffffff" opacity="0.16"/>
+
+    <!-- Frosted conversation panel -->
+    <g filter="url(#p-shadow)">
+      <rect x="186" y="78" width="390" height="172" rx="14" fill="url(#p-glass)" stroke="#ffffff" stroke-opacity="0.32" stroke-width="1"/>
+    </g>
+    <!-- Highlight along top edge -->
+    <path d="M200 79h362" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1" stroke-linecap="round"/>
+
+    <!-- Chat bubbles -->
+    <rect x="206" y="96" width="120" height="26" rx="10" fill="#ffffff" opacity="0.2"/>
+    <rect x="220" y="106" width="88" height="6" rx="3" fill="#ffffff" opacity="0.45"/>
+    <rect x="330" y="134" width="220" height="46" rx="10" fill="#818cf8" opacity="0.28"/>
+    <rect x="344" y="146" width="180" height="6" rx="3" fill="#ffffff" opacity="0.42"/>
+    <rect x="344" y="160" width="140" height="6" rx="3" fill="#ffffff" opacity="0.3"/>
+
+    <!-- Frosted composer -->
+    <rect x="206" y="200" width="350" height="38" rx="12" fill="url(#p-glass)" stroke="#ffffff" stroke-opacity="0.32"/>
+    <rect x="220" y="215" width="200" height="7" rx="3.5" fill="#ffffff" opacity="0.28"/>
+    <rect x="510" y="209" width="34" height="20" rx="7" fill="url(#p-accent)" opacity="0.9"/>
   </g>
-  <rect x="40" y="32" width="560" height="236" rx="18" fill="none" stroke="#ffffff" stroke-opacity="0.18"/>
+
+  <!-- Window border -->
+  <rect x="40" y="30" width="560" height="240" rx="16" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1"/>
 </svg>
