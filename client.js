@@ -300,12 +300,18 @@ window.__ModuleLoader__.load({
         `body.ag-active [class*="rightbarCol"],`,
         `body.ag-active [data-phase],`,
         `body.ag-active [data-shell-overlay] > [data-slot="conversation"],`,
-        `body.ag-active [class*="composer"],`,
+        `body.ag-active [data-composer-card],`,
         `body.ag-active [data-shortcut-modal="settings"] {`,
         frost,
         `}`,
-        /* Hairline + soft glow on the concrete cards that read as surfaces. */
-        `body.ag-active [class*="composer"],`,
+        /* Hairline + soft glow ONLY on the composer card itself (the wide
+           [class*="composer"] selector used to hit the seat/stack/hero too,
+           producing stacked double borders). Its translucent fill comes from
+           the --dsw-specific-input-major token already overridden above. */
+        `body.ag-active [data-composer-card]{`,
+        `border-radius:${radius}px;`,
+        `box-shadow:0 8px 32px rgba(0,0,0,${(0.10 * glow + 0.05).toFixed(2)}), ${edge};`,
+        `}`,
         `body.ag-active [data-shortcut-modal="settings"] {`,
         `border-radius:${radius}px;`,
         `box-shadow:0 8px 32px rgba(0,0,0,${(0.10 * glow + 0.05).toFixed(2)}), ${edge};`,
@@ -341,7 +347,7 @@ window.__ModuleLoader__.load({
         `}`,
         `@media (prefers-reduced-transparency: reduce){`,
         `body.ag-active [class*="frame"],body.ag-active [class*="centerCol"],body.ag-active [class*="sidebarCol"],`,
-        `body.ag-active [data-phase],body.ag-active [class*="composer"],body.ag-active [data-menu-material],`,
+        `body.ag-active [data-phase],body.ag-active [data-composer-card],body.ag-active [data-menu-material],`,
         `body.ag-active [data-shortcut-modal="settings"]{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}}`,
       ].join('')
     }
@@ -418,6 +424,8 @@ window.__ModuleLoader__.load({
           '--dsw-specific-sidebar-fill', '--dsw-specific-sidebar-tint',
           '--dsw-specific-input-major', '--dsw-specific-input-minor',
           '--dsw-alias-settings-card-fill',
+          '--dsw-alias-card-fill', '--dsw-alias-card-fill-hover',
+          '--dsw-specific-bubble', '--dsw-specific-menu', '--dsw-specific-tip',
         ]) {
           tokens[name] = { light: fill, dark: fill }
         }
@@ -897,6 +905,7 @@ window.__ModuleLoader__.load({
     function apply(ctx) {
       // Heartbeat: lets the Host confirm this client half actually executed.
       try { void fetch(endpoint('/ping-v2'), { method: 'POST', cache: 'no-store' }).catch(() => {}) } catch (error) { /* ignore */ }
+
       let t = (key) => ZH[key] ?? EN[key] ?? key
       try {
         ctx.effect(() => {
