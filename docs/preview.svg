@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300">
+  <defs>
+    <linearGradient id="p-bg" x1="0" y1="0" x2="640" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0b1020"/>
+      <stop offset="0.5" stop-color="#16213b"/>
+      <stop offset="1" stop-color="#0d1b2a"/>
+    </linearGradient>
+    <radialGradient id="p-a" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#56ccf2" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#56ccf2" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="p-b" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#8b5cf6" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="p-c" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#34d399" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#34d399" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="p-glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.08"/>
+    </linearGradient>
+    <clipPath id="p-clip"><rect x="40" y="32" width="560" height="236" rx="18"/></clipPath>
+    <filter id="p-blur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="640" height="300" fill="url(#p-bg)"/>
+  <g clip-path="url(#p-clip)">
+    <ellipse cx="150" cy="70" rx="230" ry="170" fill="url(#p-a)" filter="url(#p-blur)"/>
+    <ellipse cx="500" cy="90" rx="220" ry="160" fill="url(#p-b)" filter="url(#p-blur)"/>
+    <ellipse cx="340" cy="280" rx="240" ry="150" fill="url(#p-c)" filter="url(#p-blur)"/>
+    <rect x="40" y="32" width="150" height="236" fill="#ffffff" opacity="0.06"/>
+    <rect x="70" y="64" width="500" height="60" rx="14" fill="url(#p-glass)" stroke="#ffffff" stroke-opacity="0.28"/>
+    <rect x="70" y="140" width="500" height="110" rx="14" fill="url(#p-glass)" stroke="#ffffff" stroke-opacity="0.28"/>
+    <rect x="94" y="84" width="180" height="9" rx="4.5" fill="#ffffff" opacity="0.55"/>
+    <rect x="94" y="104" width="300" height="7" rx="3.5" fill="#ffffff" opacity="0.32"/>
+    <rect x="94" y="168" width="120" height="9" rx="4.5" fill="#a7f3d0" opacity="0.8"/>
+    <rect x="94" y="190" width="430" height="7" rx="3.5" fill="#ffffff" opacity="0.3"/>
+    <rect x="94" y="208" width="380" height="7" rx="3.5" fill="#ffffff" opacity="0.24"/>
+    <rect x="94" y="226" width="200" height="7" rx="3.5" fill="#ffffff" opacity="0.2"/>
+  </g>
+  <rect x="40" y="32" width="560" height="236" rx="18" fill="none" stroke="#ffffff" stroke-opacity="0.18"/>
+</svg>

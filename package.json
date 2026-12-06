@@ -1,0 +1,55 @@
+{
+  "name": "dsh-better-glass",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "Aurora Glass — customize the DSH background with beautiful wallpapers and adjustable frosted-glass panels.",
+  "license": "MIT",
+  "author": "zhangruixiangFPS",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhangruixiangFPS/dsh-better-glass.git"
+  },
+  "homepage": "https://github.com/zhangruixiangFPS/dsh-better-glass#readme",
+  "bugs": {
+    "url": "https://github.com/zhangruixiangFPS/dsh-better-glass/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "wallpaper",
+    "glassmorphism",
+    "frosted-glass",
+    "ui",
+    "theme"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-theme",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  }
+}
