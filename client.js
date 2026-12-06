@@ -14,7 +14,7 @@
  */
 
 window.__ModuleLoader__.load({
-  id: 'dsh-better-glass',
+  id: '@local/aurora-glass',
   factory(require) {
     var module = { exports: {} }
     var exports = module.exports
@@ -310,6 +310,12 @@ window.__ModuleLoader__.load({
         `border-radius:${radius}px;`,
         `box-shadow:0 8px 32px rgba(0,0,0,${(0.10 * glow + 0.05).toFixed(2)}), ${edge};`,
         `}`,
+        /* The composer seat paints an opaque-to-transparent gradient mask
+           from bg-base. Neutralize it so it does not read as a solid panel
+           down both sides of the conversation. */
+        `body.ag-active [class*="composerSeat"]{`,
+        `background:none !important;`,
+        `}`,
         /* Menus and popovers use the sanctioned host filter variable. */
         `body.ag-active{--dsw-menu-backdrop-filter:blur(${blur}px) saturate(${sat}%);}`,
         `body.ag-active [data-menu-material]{`,
@@ -403,10 +409,15 @@ window.__ModuleLoader__.load({
         const overlayFill = glassFillWith(config, scheme, config.overlayOpacity)
         const edge = dark ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.5)'
         const tokens = {}
+        // Every opaque surface token that paints a panel/card/button ground
+        // is made translucent together, so the wallpaper reads through
+        // everywhere instead of leaving solid patches.
         for (const name of [
           '--dsw-alias-bg-base', '--dsw-alias-bg-layer-1', '--dsw-alias-bg-layer-2',
-          '--dsw-alias-bg-layer-3', '--dsw-specific-sidebar-fill',
+          '--dsw-alias-bg-layer-3', '--dsw-alias-bg-module-platform',
+          '--dsw-specific-sidebar-fill', '--dsw-specific-sidebar-tint',
           '--dsw-specific-input-major', '--dsw-specific-input-minor',
+          '--dsw-alias-settings-card-fill',
         ]) {
           tokens[name] = { light: fill, dark: fill }
         }
