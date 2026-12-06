@@ -63,7 +63,7 @@ window.__ModuleLoader__.load({
       'ctl.enabledHint': '关闭后完全恢复 DSH 原生外观。',
       'ctl.wallpaper': '壁纸',
       'ctl.wallpaperHint': '选择一款内置的柔光渐变，或填入自定义图片地址。',
-      'ctl.opacity': '壁纸不透明度',
+      'ctl.opacity': '壁纸清晰度',
       'ctl.blur': '模糊强度',
       'ctl.glassOpacity': '玻璃不透明度',
       'ctl.saturation': '饱和度',
@@ -109,7 +109,7 @@ window.__ModuleLoader__.load({
       'ctl.enabledHint': 'Turn off to restore the original DSH look completely.',
       'ctl.wallpaper': 'Wallpaper',
       'ctl.wallpaperHint': 'Pick a built-in soft gradient, or supply your own image URL.',
-      'ctl.opacity': 'Wallpaper opacity',
+      'ctl.opacity': 'Wallpaper clarity',
       'ctl.blur': 'Blur strength',
       'ctl.glassOpacity': 'Glass opacity',
       'ctl.saturation': 'Saturation',
@@ -260,13 +260,6 @@ window.__ModuleLoader__.load({
     let appliedTheme = null
     let themeRef = null
 
-    /** Blend a hex/rgb color with an alpha channel for the wallpaper base. */
-    function withAlpha(base, alpha) {
-      return base.startsWith('#')
-        ? `rgba(${parseInt(base.slice(1, 3), 16)},${parseInt(base.slice(3, 5), 16)},${parseInt(base.slice(5, 7), 16)},${alpha.toFixed(3)})`
-        : base
-    }
-
     function styleText(config, dark) {
       const blur = Math.round(config.blur)
       const sat = Math.round(config.saturation)
@@ -280,24 +273,28 @@ window.__ModuleLoader__.load({
       // softens the IMAGE ITSELF — independent of any UI element. Brightness
       // is a wash stacked on top of it. scale() hides the blurred edges.
       const wallpaperLayers = (bright ? `${bright},` : '') + image
-      // Frost on the discrete cards is a separate effect, sampling whatever
-      // is behind them (including the already-blurred wallpaper).
+      // "Wallpaper opacity" is really wallpaper clarity: 100% shows the image
+      // crisp and complete; lower values blur the IMAGE ITSELF. It never
+      // hides the wallpaper. The separate "blur strength" slider controls
+      // ONLY the frosted-glass panels (backdrop-filter).
+      const imageBlur = Math.round((1 - opacity) * 28)
       const frost = `-webkit-backdrop-filter:blur(${blur}px) saturate(${sat}%);backdrop-filter:blur(${blur}px) saturate(${sat}%);`
       const edge = `inset 0 0 0 0.5px rgba(255,255,255,${(dark ? 0.06 : 0.5)})`
       return [
         `#${WALL_ID}{display:none !important;}`,
-        `body.ag-active{`,
-        `background-color:${withAlpha(base, 1 - opacity * 0.55)} !important;`,
-        `}`,
+        // The body itself is transparent: the wallpaper's opacity is controlled
+        // solely by the ::before layer below. A tinted body fill here would
+        // stay opaque at opacity 0 and prevent full transparency.
+        `body.ag-active{background-color:transparent !important;}`,
         `body.ag-active::before{`,
         `content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;`,
         `background-color:${base};`,
         `background-image:${wallpaperLayers};`,
         `background-size:cover;background-position:center;background-repeat:no-repeat;`,
-        `opacity:${opacity};`,
-        `filter:blur(${blur}px) saturate(${sat}%);`,
+        `opacity:1;`,
+        `filter:blur(${imageBlur}px) saturate(${sat}%);`,
         `transform:scale(1.08);`,
-        `transition:opacity .4s ease,filter .3s ease,background-image .4s ease;`,
+        `transition:filter .3s ease,background-image .4s ease;`,
         `}`,
         `body.ag-active #root{background-color:transparent !important;}`,
         /* Frost every structural panel: frame, both columns, the conversation
