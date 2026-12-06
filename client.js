@@ -276,30 +276,36 @@ window.__ModuleLoader__.load({
       const image = gradientFor(config)
       const base = dark ? '#0b0f18' : '#eef1f6'
       const bright = brightnessOverlay(config.brightness)
-      // Wallpaper ground + brightness wash on <body>, behind the transparent
-      // app root. The wash is a background layer, so it never dims UI text.
+      // The wallpaper lives on its own layer (body::before) so CSS blur()
+      // softens the IMAGE ITSELF — independent of any UI element. Brightness
+      // is a wash stacked on top of it. scale() hides the blurred edges.
       const wallpaperLayers = (bright ? `${bright},` : '') + image
-      // Frost is driven by glassOpacity on the main panels. Overlays (code
-      // previews, menus, popovers) use overlayOpacity for crisp readability.
+      // Frost on the discrete cards is a separate effect, sampling whatever
+      // is behind them (including the already-blurred wallpaper).
       const frost = `-webkit-backdrop-filter:blur(${blur}px) saturate(${sat}%);backdrop-filter:blur(${blur}px) saturate(${sat}%);`
       const edge = `inset 0 0 0 0.5px rgba(255,255,255,${(dark ? 0.06 : 0.5)})`
       return [
         `#${WALL_ID}{display:none !important;}`,
         `body.ag-active{`,
         `background-color:${withAlpha(base, 1 - opacity * 0.55)} !important;`,
-        `background-image:${wallpaperLayers} !important;`,
-        `background-size:cover !important;background-position:center !important;`,
-        `background-repeat:no-repeat !important;background-attachment:fixed !important;`,
+        `}`,
+        `body.ag-active::before{`,
+        `content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;`,
+        `background-color:${base};`,
+        `background-image:${wallpaperLayers};`,
+        `background-size:cover;background-position:center;background-repeat:no-repeat;`,
+        `opacity:${opacity};`,
+        `filter:blur(${blur}px) saturate(${sat}%);`,
+        `transform:scale(1.08);`,
+        `transition:opacity .4s ease,filter .3s ease,background-image .4s ease;`,
         `}`,
         `body.ag-active #root{background-color:transparent !important;}`,
         /* Frost every structural panel: frame, both columns, the conversation
            root, the scroll view, composer card, sidebar and settings dialog. */
-        `body.ag-active [class*="frame"],`,
-        `body.ag-active [class*="centerCol"],`,
-        `body.ag-active [class*="sidebarCol"],`,
-        `body.ag-active [class*="rightbarCol"],`,
-        `body.ag-active [data-phase],`,
-        `body.ag-active [data-shell-overlay] > [data-slot="conversation"],`,
+        /* Frost is applied ONLY to discrete cards (composer, dialogs, menus,
+           previews), never to whole columns or the conversation root: blurring
+           an entire column samples the wallpaper behind it and creates a
+           visible boundary against the sidebar. */
         `body.ag-active [data-composer-card],`,
         `body.ag-active [data-shortcut-modal="settings"] {`,
         frost,
@@ -346,9 +352,9 @@ window.__ModuleLoader__.load({
         `background-color:${glassFillWith(config, dark ? 'dark' : 'light', config.overlayOpacity)} !important;`,
         `}`,
         `@media (prefers-reduced-transparency: reduce){`,
-        `body.ag-active [class*="frame"],body.ag-active [class*="centerCol"],body.ag-active [class*="sidebarCol"],`,
-        `body.ag-active [data-phase],body.ag-active [data-composer-card],body.ag-active [data-menu-material],`,
-        `body.ag-active [data-shortcut-modal="settings"]{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}}`,
+        `body.ag-active [data-composer-card],body.ag-active [data-menu-material],`,
+        `body.ag-active [data-shortcut-modal="settings"],body.ag-active [data-changes-hover-preview]`,
+        `{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}}`,
       ].join('')
     }
 
