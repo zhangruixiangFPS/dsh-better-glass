@@ -14,7 +14,7 @@
  */
 
 window.__ModuleLoader__.load({
-  id: '@local/aurora-glass',
+  id: 'dsh-better-glass',
   factory(require) {
     var module = { exports: {} }
     var exports = module.exports
