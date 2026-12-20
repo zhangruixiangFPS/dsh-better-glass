@@ -37,6 +37,7 @@ const DEFAULT_CONFIG = Object.freeze({
   glow: 0.35,
   brightness: 1,
   overlayOpacity: 0.88,
+  webKey: 0,
 })
 
 const PRESETS = new Set(['aurora', 'dusk', 'ocean', 'forest', 'nebula', 'sakura', 'loli', 'bing', 'custom'])
@@ -125,6 +126,7 @@ function sanitizeConfig(raw) {
     glow: clamp(source.glow, 0, 1, DEFAULT_CONFIG.glow),
     brightness: clamp(source.brightness, 0.4, 1.8, DEFAULT_CONFIG.brightness),
     overlayOpacity: clamp(source.overlayOpacity, 0.05, 1, DEFAULT_CONFIG.overlayOpacity),
+    webKey: clamp(source.webKey, 0, 1e9, DEFAULT_CONFIG.webKey),
   }
 }
 
