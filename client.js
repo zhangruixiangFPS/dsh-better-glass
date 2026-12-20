@@ -74,7 +74,7 @@ window.__ModuleLoader__.load({
       'ctl.overlayOpacity': '浮层不透明度',
       'ctl.overlayOpacityHint': '代码预览、菜单等浮层用更高的不透明度，保证文字清晰可读。',
       'ctl.customUrl': '自定义图片地址',
-      'ctl.customUrlHint': '支持 http(s) 图片或 data:image 地址；留空则回到所选渐变。',
+      'ctl.customUrlHint': '填任意图片链接即可（支持会自动跳转到图片的接口）；留空则回到所选壁纸。',
       'ctl.upload': '上传本地图片',
       'ctl.uploading': '上传中…',
       'ctl.uploaded': '图片已上传',
@@ -88,6 +88,8 @@ window.__ModuleLoader__.load({
       'preset.forest': '森林',
       'preset.nebula': '星云',
       'preset.sakura': '樱花',
+      'preset.loli': '二次元',
+      'preset.bing': 'Bing 每日',
       'preset.custom': '自定义',
       'ctl.reset': '恢复默认',
       'ctl.save': '保存设置',
@@ -119,8 +121,8 @@ window.__ModuleLoader__.load({
       'ctl.brightness': 'Wallpaper brightness',
       'ctl.overlayOpacity': 'Overlay opacity',
       'ctl.overlayOpacityHint': 'Keep code previews and menus more opaque so their text stays crisp and readable.',
-      'ctl.customUrl': 'Custom image URL',
-      'ctl.customUrlHint': 'Accepts http(s) images or data:image URLs. Leave empty to use the chosen gradient.',
+      'ctl.customUrl': 'Web image URL',
+      'ctl.customUrlHint': 'Paste any image link (including URLs that redirect to an image); leave empty to use the chosen wallpaper.',
       'ctl.upload': 'Upload local image',
       'ctl.uploading': 'Uploading…',
       'ctl.uploaded': 'Image uploaded',
@@ -134,6 +136,8 @@ window.__ModuleLoader__.load({
       'preset.forest': 'Forest',
       'preset.nebula': 'Nebula',
       'preset.sakura': 'Sakura',
+      'preset.loli': 'Anime',
+      'preset.bing': 'Bing Daily',
       'preset.custom': 'Custom',
       'ctl.reset': 'Restore defaults',
       'ctl.save': 'Save changes',
@@ -160,6 +164,12 @@ window.__ModuleLoader__.load({
     }
 
     const PRESETS = ['aurora', 'dusk', 'ocean', 'forest', 'nebula', 'sakura']
+
+    /** Built-in web image links. Values are plain http(s) URLs that serve an image. */
+    const WEB_IMAGES = {
+      loli: 'https://www.loliapi.com/acg/',
+      bing: 'https://uapis.cn/api/v1/image/bing-daily?format=redirect&resolution=1080',
+    }
 
     /** Self-contained gradient artwork — a subtle, layered look per preset. */
     const GRADIENTS = {
@@ -202,7 +212,10 @@ window.__ModuleLoader__.load({
     }
 
     function gradientFor(config) {
+      // A custom web image link wins over everything else.
       if (config.preset === 'custom' && config.customUrl) return `url("${config.customUrl.replace(/"/gu, '%22')}")`
+      // Built-in web image presets (random anime / Bing daily).
+      if (WEB_IMAGES[config.preset]) return `url("${WEB_IMAGES[config.preset].replace(/"/gu, '%22')}")`
       return GRADIENTS[config.preset] ?? GRADIENTS.aurora
     }
 
@@ -562,14 +575,19 @@ window.__ModuleLoader__.load({
     function Gallery(props) {
       const config = props.config
       const set = props.set
-      const options = [...PRESETS, 'custom']
+      const options = [...PRESETS, 'loli', 'bing', 'custom']
       return h('div', { className: 'ag-gallery' },
         ...options.map((key) => {
           const selected = config.preset === key
           const isCustom = key === 'custom'
+          const isWeb = !!WEB_IMAGES[key]
+          // Web presets show a small live image; gradients show a CSS swatch.
           const swatch = isCustom
             ? 'linear-gradient(135deg,#334155,#0f172a)'
-            : GRADIENTS[key]
+            : isWeb ? GRADIENTS.aurora : GRADIENTS[key]
+          const artStyle = isWeb
+            ? { backgroundImage: `url("${WEB_IMAGES[key].replace(/"/gu, '%22')}")`, backgroundSize: 'cover', backgroundPosition: 'center' }
+            : { backgroundImage: swatch }
           return h('button', {
             key,
             type: 'button',
@@ -578,7 +596,7 @@ window.__ModuleLoader__.load({
             'aria-pressed': selected ? 'true' : 'false',
             onClick: () => set('preset', key),
           },
-            h('span', { className: 'ag-swatch-art', style: { backgroundImage: swatch } }),
+            h('span', { className: 'ag-swatch-art', style: artStyle }),
             h('span', { className: 'ag-swatch-name' }, translate(`preset.${key}`)),
           )
         }),
@@ -782,8 +800,8 @@ window.__ModuleLoader__.load({
               type: 'text',
               className: 'ag-input',
               value: config.customUrl,
-              placeholder: 'https://…',
-              onChange: (event) => set('customUrl', event.target.value),
+              placeholder: 'https://… 或任何图片接口',
+              onChange: (event) => setConfig((current) => ({ ...current, preset: 'custom', customUrl: event.target.value })),
             }),
             h('label', { className: 'ag-btn ag-btn-ghost ag-upload' },
               uploading ? translate('ctl.uploading') : translate('ctl.upload'),
