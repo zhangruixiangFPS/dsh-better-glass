@@ -9,7 +9,7 @@
 
 ### 功能
 
-- **6 款内置渐变壁纸**：极光、暮色、深海、森林、星云、樱花；另内置「二次元」与「Bing 每日」两个在线图片壁纸，也支持填任意图片链接（含会自动跳转到图片的接口）与本地图片上传。二次元是随机图，设置页点「换一张」即可刷新（带 cache-buster，避免浏览器缓存）。
+- **6 款内置渐变壁纸**：极光、暮色、深海、森林、星云、樱花；另内置「二次元」「Bing 每日」「Pixiv」三个在线图片壁纸，也支持填任意图片链接（含会自动跳转到图片的接口）与本地图片上传。Pixiv 走 lolicon API v2，默认 `r18=0`（只返回非 R18 作品）。在线壁纸都是随机的，设置页点「换一张」即可刷新（带 cache-buster，避免浏览器缓存）。
 - **毛玻璃面板**：主框架、侧栏、对话区、输入框、菜单/弹层统一采用磨砂玻璃效果。
 - **分区透明度**：
   - *玻璃不透明度*：主面板（对话区、输入框等）。
@@ -46,7 +46,7 @@ A DeepSeek Harness (DSH) plugin that dresses the UI in soft gradient wallpapers 
 
 ### Features
 
-- **6 built-in gradient wallpapers** (aurora, dusk, ocean, forest, nebula, sakura), plus built-in **Anime** (loliapi) and **Bing Daily** web wallpapers, arbitrary image URLs (including redirect-to-image endpoints), and local image upload. Anime is random — tap **Refresh** in settings to fetch a new image (cache-buster avoids browser caching).
+- **6 built-in gradient wallpapers** (aurora, dusk, ocean, forest, nebula, sakura), plus built-in **Anime** (loliapi), **Bing Daily**, and **Pixiv** (lolicon API v2, `r18=0` by default — no R18 works) web wallpapers, arbitrary image URLs (including redirect-to-image endpoints), and local image upload. Web wallpapers are random — tap **Refresh** in settings to fetch a new image (cache-buster avoids browser caching).
 - **Frosted panels** across the frame, sidebars, conversation, composer, menus and popovers.
 - **Per-region transparency**: a *glass opacity* for main panels and a separate *overlay opacity* for code/diff hover previews and menus, keeping text crisp.
 - **Brightness control** for the wallpaper, independent of transparency.
