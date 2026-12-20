@@ -39,7 +39,7 @@ const DEFAULT_CONFIG = Object.freeze({
   overlayOpacity: 0.88,
 })
 
-const PRESETS = new Set(['aurora', 'dusk', 'ocean', 'forest', 'nebula', 'sakura', 'custom'])
+const PRESETS = new Set(['aurora', 'dusk', 'ocean', 'forest', 'nebula', 'sakura', 'loli', 'bing', 'custom'])
 const TINTS = new Set(['auto', 'light', 'dark'])
 const IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif'])
 const MIME = {
