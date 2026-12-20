@@ -62,7 +62,7 @@ window.__ModuleLoader__.load({
       'ctl.enabled': '启用极光玻璃',
       'ctl.enabledHint': '关闭后完全恢复 DSH 原生外观。',
       'ctl.wallpaper': '壁纸',
-      'ctl.wallpaperHint': '选择一款内置的柔光渐变，或填入自定义图片地址。',
+      'ctl.wallpaperHint': '选择一款内置的柔光渐变或在线图片；二次元是随机图，点「换一张」即可刷新。',
       'ctl.opacity': '壁纸清晰度',
       'ctl.blur': '模糊强度',
       'ctl.glassOpacity': '玻璃不透明度',
@@ -90,6 +90,8 @@ window.__ModuleLoader__.load({
       'preset.sakura': '樱花',
       'preset.loli': '二次元',
       'preset.bing': 'Bing 每日',
+      'ctl.refresh': '换一张',
+      'ctl.refreshing': '加载中…',
       'preset.custom': '自定义',
       'ctl.reset': '恢复默认',
       'ctl.save': '保存设置',
@@ -110,7 +112,7 @@ window.__ModuleLoader__.load({
       'ctl.enabled': 'Enable Aurora Glass',
       'ctl.enabledHint': 'Turn off to restore the original DSH look completely.',
       'ctl.wallpaper': 'Wallpaper',
-      'ctl.wallpaperHint': 'Pick a built-in soft gradient, or supply your own image URL.',
+      'ctl.wallpaperHint': 'Pick a built-in gradient or web image; Anime is random — hit "Refresh" for a new one.',
       'ctl.opacity': 'Wallpaper clarity',
       'ctl.blur': 'Blur strength',
       'ctl.glassOpacity': 'Glass opacity',
@@ -138,6 +140,8 @@ window.__ModuleLoader__.load({
       'preset.sakura': 'Sakura',
       'preset.loli': 'Anime',
       'preset.bing': 'Bing Daily',
+      'ctl.refresh': 'Refresh',
+      'ctl.refreshing': 'Loading…',
       'preset.custom': 'Custom',
       'ctl.reset': 'Restore defaults',
       'ctl.save': 'Save changes',
@@ -161,6 +165,7 @@ window.__ModuleLoader__.load({
       glow: 0.35,
       brightness: 1,
       overlayOpacity: 0.88,
+      webKey: 0,
     }
 
     const PRESETS = ['aurora', 'dusk', 'ocean', 'forest', 'nebula', 'sakura']
@@ -211,11 +216,21 @@ window.__ModuleLoader__.load({
       ].join(','),
     }
 
+    /** Add a cache-buster query so random endpoints fetch a fresh image. */
+    function withCacheBuster(url, key) {
+      if (!key) return url
+      const separator = url.includes('?') ? '&' : '?'
+      return `${url}${separator}_=${encodeURIComponent(String(key))}`
+    }
+
     function gradientFor(config) {
       // A custom web image link wins over everything else.
       if (config.preset === 'custom' && config.customUrl) return `url("${config.customUrl.replace(/"/gu, '%22')}")`
       // Built-in web image presets (random anime / Bing daily).
-      if (WEB_IMAGES[config.preset]) return `url("${WEB_IMAGES[config.preset].replace(/"/gu, '%22')}")`
+      if (WEB_IMAGES[config.preset]) {
+        const url = withCacheBuster(WEB_IMAGES[config.preset], config.webKey)
+        return `url("${url.replace(/"/gu, '%22')}")`
+      }
       return GRADIENTS[config.preset] ?? GRADIENTS.aurora
     }
 
@@ -606,6 +621,7 @@ window.__ModuleLoader__.load({
     function SettingsSection(props) {
       const [config, setConfig] = useState(DEFAULT_CONFIG)
       const [status, setStatus] = useState('idle')
+      const [refreshing, setRefreshing] = useState(false)
       const loaded = useRef(false)
 
       const load = useCallback(async () => {
@@ -654,6 +670,21 @@ window.__ModuleLoader__.load({
         setStatus('idle')
       }, [])
 
+      // Fetch a fresh random image from the current web preset by bumping the
+      // cache-buster key. Bing daily is static per day, but a new query also
+      // forces a re-fetch, which is harmless.
+      const onRefresh = useCallback(async () => {
+        if (!WEB_IMAGES[config.preset]) return
+        setRefreshing(true)
+        try {
+          const next = { ...config, webKey: (Number(config.webKey) || 0) + 1 }
+          setConfig(next)
+          applyLook({ theme: themeRef }, next)
+        } finally {
+          setRefreshing(false)
+        }
+      }, [config])
+
       const [uploading, setUploading] = useState(false)
       const onUpload = useCallback(async (event) => {
         const input = event && event.target
@@ -692,7 +723,17 @@ window.__ModuleLoader__.load({
           h(Row, {
             label: translate('ctl.wallpaper'),
             hint: translate('ctl.wallpaperHint'),
-          }, h(Gallery, { config, set })),
+          }, h('div', null,
+            h(Gallery, { config, set }),
+            WEB_IMAGES[config.preset]
+              ? h('button', {
+                  type: 'button',
+                  className: 'ag-btn ag-btn-ghost ag-refresh',
+                  onClick: onRefresh,
+                  disabled: refreshing,
+                }, refreshing ? translate('ctl.refreshing') : translate('ctl.refresh'))
+              : null,
+          )),
           h(Row, {
             label: translate('ctl.opacity'),
             value: Math.round(config.wallpaperOpacity * 100),
@@ -871,6 +912,7 @@ window.__ModuleLoader__.load({
         '.ag-input{width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;font-size:13px;color:inherit;',
         'border:1px solid var(--dsw-alias-border-l2,rgba(255,255,255,.18));background:var(--dsw-alias-bg-layer-2,rgba(10,12,18,.5))}',
         '.ag-upload{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;cursor:pointer}',
+'.ag-refresh{margin-top:10px;align-self:flex-start;font-size:12px;padding:6px 14px}',
         '.ag-about{font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary,#8b95ab);padding:2px 4px}',
         '.ag-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px}',
         '.ag-btn{padding:9px 16px;border-radius:10px;font-size:13px;cursor:pointer;border:1px solid transparent}',
