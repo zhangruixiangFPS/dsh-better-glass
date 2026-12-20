@@ -235,12 +235,31 @@ window.__ModuleLoader__.load({
       return data.url
     }
 
+    // Module-level cache of the resolved Pixiv image URL, shared by boot and
+    // settings. Settings also persists it into config.pixivUrl for reloads.
+    let cachedPixivUrl = ''
+
+    /** Resolve a fresh Pixiv URL, cache it, persist it, and re-apply the look. */
+    function resolvePixivUrl(ctx) {
+      return fetchPixivUrl().then((url) => {
+        cachedPixivUrl = url
+        if (appliedConfig && appliedConfig.preset === 'pixiv') {
+          const next = { ...appliedConfig, pixivUrl: url }
+          applyLook(ctx || { theme: themeRef }, next)
+          // Persist so the same image survives a reload (no flicker to gradient).
+          try { void saveState(next).catch(() => {}) } catch (error) { /* ignore */ }
+        }
+        return url
+      })
+    }
+
     function gradientFor(config) {
       // A custom web image link wins over everything else.
       if (config.preset === 'custom' && config.customUrl) return `url("${config.customUrl.replace(/"/gu, '%22')}")`
-      // Pixiv (lolicon API v2) uses a resolved image URL cached in config.
-      if (config.preset === 'pixiv' && config.pixivUrl) {
-        return `url("${config.pixivUrl.replace(/"/gu, '%22')}")`
+      // Pixiv (lolicon API v2) uses the resolved image URL (cache or persisted).
+      if (config.preset === 'pixiv') {
+        const url = config.pixivUrl || cachedPixivUrl
+        if (url) return `url("${url.replace(/"/gu, '%22')}")`
       }
       // Built-in web image presets (random anime / Bing daily).
       if (WEB_IMAGES[config.preset]) {
@@ -282,6 +301,7 @@ window.__ModuleLoader__.load({
     function endpoint(path) {
       if (path === '/state') return STATE_PATH
       if (path === '/upload') return `${BASE}/upload${V}`
+      if (path === '/pixiv') return `${BASE}/pixiv${V}`
       return `${BASE}${path}`
     }
 
@@ -677,7 +697,12 @@ window.__ModuleLoader__.load({
       useEffect(() => {
         if (!loaded.current || config.preset !== 'pixiv') return
         let cancelled = false
-        fetchPixivUrl().then((url) => {
+        // Show the cached image immediately, then fetch a fresh one.
+        if (cachedPixivUrl && !config.pixivUrl) {
+          setConfig((current) => ({ ...current, pixivUrl: cachedPixivUrl }))
+          return
+        }
+        resolvePixivUrl().then((url) => {
           if (!cancelled) setConfig((current) => ({ ...current, pixivUrl: url }))
         }).catch(() => { /* keep the previous wallpaper on failure */ })
         return () => { cancelled = true }
@@ -1052,7 +1077,14 @@ window.__ModuleLoader__.load({
         ctx.effect(() => {
           let cancelled = false
           loadState().then((config) => {
-            if (!cancelled) applyLook(ctx, config)
+            if (cancelled) return
+            // Seed the Pixiv cache from persisted state so the wallpaper shows
+            // immediately, then resolve a fresh URL if Pixiv is selected.
+            if (config.pixivUrl) cachedPixivUrl = config.pixivUrl
+            applyLook(ctx, config)
+            if (config.preset === 'pixiv') {
+              resolvePixivUrl(ctx).catch(() => { /* keep persisted/fallback */ })
+            }
           }).catch(() => { /* shipped look remains */ })
           return () => {
             cancelled = true
