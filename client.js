@@ -90,6 +90,7 @@ window.__ModuleLoader__.load({
       'preset.sakura': '樱花',
       'preset.loli': '二次元',
       'preset.bing': 'Bing 每日',
+      'preset.pixiv': 'Pixiv',
       'ctl.refresh': '换一张',
       'ctl.refreshing': '加载中…',
       'preset.custom': '自定义',
@@ -140,6 +141,7 @@ window.__ModuleLoader__.load({
       'preset.sakura': 'Sakura',
       'preset.loli': 'Anime',
       'preset.bing': 'Bing Daily',
+      'preset.pixiv': 'Pixiv',
       'ctl.refresh': 'Refresh',
       'ctl.refreshing': 'Loading…',
       'preset.custom': 'Custom',
@@ -166,6 +168,7 @@ window.__ModuleLoader__.load({
       brightness: 1,
       overlayOpacity: 0.88,
       webKey: 0,
+      pixivUrl: '',
     }
 
     const PRESETS = ['aurora', 'dusk', 'ocean', 'forest', 'nebula', 'sakura']
@@ -223,9 +226,22 @@ window.__ModuleLoader__.load({
       return `${url}${separator}_=${encodeURIComponent(String(key))}`
     }
 
+    /** Resolve a Pixiv image URL via the Host's same-origin proxy (avoids CORS). */
+    async function fetchPixivUrl() {
+      const response = await fetch(endpoint('/pixiv'), { cache: 'no-store' })
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      const data = await response.json()
+      if (!data || typeof data.url !== 'string') throw new Error('no image')
+      return data.url
+    }
+
     function gradientFor(config) {
       // A custom web image link wins over everything else.
       if (config.preset === 'custom' && config.customUrl) return `url("${config.customUrl.replace(/"/gu, '%22')}")`
+      // Pixiv (lolicon API v2) uses a resolved image URL cached in config.
+      if (config.preset === 'pixiv' && config.pixivUrl) {
+        return `url("${config.pixivUrl.replace(/"/gu, '%22')}")`
+      }
       // Built-in web image presets (random anime / Bing daily).
       if (WEB_IMAGES[config.preset]) {
         const url = withCacheBuster(WEB_IMAGES[config.preset], config.webKey)
@@ -590,18 +606,22 @@ window.__ModuleLoader__.load({
     function Gallery(props) {
       const config = props.config
       const set = props.set
-      const options = [...PRESETS, 'loli', 'bing', 'custom']
+      const options = [...PRESETS, 'loli', 'bing', 'pixiv', 'custom']
       return h('div', { className: 'ag-gallery' },
         ...options.map((key) => {
           const selected = config.preset === key
           const isCustom = key === 'custom'
           const isWeb = !!WEB_IMAGES[key]
+          const isPixiv = key === 'pixiv'
           // Web presets show a small live image; gradients show a CSS swatch.
           const swatch = isCustom
             ? 'linear-gradient(135deg,#334155,#0f172a)'
-            : isWeb ? GRADIENTS.aurora : GRADIENTS[key]
-          const artStyle = isWeb
-            ? { backgroundImage: `url("${WEB_IMAGES[key].replace(/"/gu, '%22')}")`, backgroundSize: 'cover', backgroundPosition: 'center' }
+            : (isWeb || isPixiv) ? GRADIENTS.aurora : GRADIENTS[key]
+          const artUrl = isPixiv
+            ? config.pixivUrl
+            : isWeb ? WEB_IMAGES[key] : null
+          const artStyle = artUrl
+            ? { backgroundImage: `url("${artUrl.replace(/"/gu, '%22')}")`, backgroundSize: 'cover', backgroundPosition: 'center' }
             : { backgroundImage: swatch }
           return h('button', {
             key,
@@ -652,6 +672,17 @@ window.__ModuleLoader__.load({
         return () => {}
       }, [config])
 
+      // Pixiv (lolicon API v2) returns JSON, so resolve the image URL first.
+      // Re-fetch whenever Pixiv is selected or the refresh key changes.
+      useEffect(() => {
+        if (!loaded.current || config.preset !== 'pixiv') return
+        let cancelled = false
+        fetchPixivUrl().then((url) => {
+          if (!cancelled) setConfig((current) => ({ ...current, pixivUrl: url }))
+        }).catch(() => { /* keep the previous wallpaper on failure */ })
+        return () => { cancelled = true }
+      }, [config.preset, config.webKey])
+
       const onSave = useCallback(async () => {
         setStatus('saving')
         try {
@@ -674,12 +705,18 @@ window.__ModuleLoader__.load({
       // cache-buster key. Bing daily is static per day, but a new query also
       // forces a re-fetch, which is harmless.
       const onRefresh = useCallback(async () => {
-        if (!WEB_IMAGES[config.preset]) return
+        const isPixiv = config.preset === 'pixiv'
+        if (!WEB_IMAGES[config.preset] && !isPixiv) return
         setRefreshing(true)
         try {
-          const next = { ...config, webKey: (Number(config.webKey) || 0) + 1 }
-          setConfig(next)
-          applyLook({ theme: themeRef }, next)
+          if (isPixiv) {
+            // Bumping webKey triggers the Pixiv effect to fetch a fresh URL.
+            setConfig((current) => ({ ...current, webKey: (Number(current.webKey) || 0) + 1 }))
+          } else {
+            const next = { ...config, webKey: (Number(config.webKey) || 0) + 1 }
+            setConfig(next)
+            applyLook({ theme: themeRef }, next)
+          }
         } finally {
           setRefreshing(false)
         }
@@ -725,7 +762,7 @@ window.__ModuleLoader__.load({
             hint: translate('ctl.wallpaperHint'),
           }, h('div', null,
             h(Gallery, { config, set }),
-            WEB_IMAGES[config.preset]
+            (WEB_IMAGES[config.preset] || config.preset === 'pixiv')
               ? h('button', {
                   type: 'button',
                   className: 'ag-btn ag-btn-ghost ag-refresh',
