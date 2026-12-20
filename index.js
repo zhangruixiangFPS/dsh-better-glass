@@ -18,6 +18,7 @@ import { randomUUID } from 'node:crypto'
 
 const BASE = '/plugins/aurora-glass'
 const V = '-v3'
+const PIXIV_API = 'https://api.lolicon.app/setu/v2?r18=0&num=1&size=regular'
 const STATE_LIMIT = 256 * 1024
 const IMAGE_LIMIT = 20 * 1024 * 1024
 const ROOT = join(homedir(), '.dsh', 'aurora-glass')
@@ -38,9 +39,10 @@ const DEFAULT_CONFIG = Object.freeze({
   brightness: 1,
   overlayOpacity: 0.88,
   webKey: 0,
+  pixivUrl: '',
 })
 
-const PRESETS = new Set(['aurora', 'dusk', 'ocean', 'forest', 'nebula', 'sakura', 'loli', 'bing', 'custom'])
+const PRESETS = new Set(['aurora', 'dusk', 'ocean', 'forest', 'nebula', 'sakura', 'loli', 'bing', 'pixiv', 'custom'])
 const TINTS = new Set(['auto', 'light', 'dark'])
 const IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif'])
 const MIME = {
@@ -127,6 +129,7 @@ function sanitizeConfig(raw) {
     brightness: clamp(source.brightness, 0.4, 1.8, DEFAULT_CONFIG.brightness),
     overlayOpacity: clamp(source.overlayOpacity, 0.05, 1, DEFAULT_CONFIG.overlayOpacity),
     webKey: clamp(source.webKey, 0, 1e9, DEFAULT_CONFIG.webKey),
+    pixivUrl: sanitizeUrl(source.pixivUrl),
   }
 }
 
@@ -191,6 +194,22 @@ async function handleUpload(req, res) {
   json(res, 200, { url: `${BASE}/media${V}/${file}`, bytes: buffer.length })
 }
 
+/** Fetch a random Pixiv image URL through the Host, avoiding browser CORS. */
+async function handlePixiv(req, res) {
+  if (!guard(req, res)) return
+  if (req.method !== 'GET' && req.method !== 'HEAD') { json(res, 405, { error: 'method not allowed' }); return }
+  const response = await fetch(PIXIV_API, {
+    headers: { 'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json' },
+    signal: AbortSignal.timeout(15000),
+  })
+  if (!response.ok) { json(res, 502, { error: `upstream HTTP ${response.status}` }); return }
+  const data = await response.json()
+  const item = data && Array.isArray(data.data) && data.data[0]
+  const raw = item && item.urls && (item.urls.regular || item.urls.original)
+  if (!raw) { json(res, 502, { error: (data && data.error) || 'no image' }); return }
+  json(res, 200, { url: raw })
+}
+
 async function serveMedia(req, res, pathname) {
   if (!guard(req, res)) return
   if (req.method !== 'GET' && req.method !== 'HEAD') { json(res, 405, { error: 'method not allowed' }); return }
@@ -220,6 +239,9 @@ export function apply(ctx) {
     })
     add('exact', `${BASE}/upload${V}`, (req, res) => {
       handleUpload(req, res).catch((error) => { try { json(res, 500, { error: safeMessage(error) }) } catch { /* gone */ } })
+    })
+    add('exact', `${BASE}/pixiv${V}`, (req, res) => {
+      handlePixiv(req, res).catch((error) => { try { json(res, 500, { error: safeMessage(error) }) } catch { /* gone */ } })
     })
     add('prefix', `${BASE}/media${V}`, (req, res) => {
       const pathname = new URL(req.url ?? '/', 'http://127.0.0.1').pathname
